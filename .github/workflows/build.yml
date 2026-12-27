@@ -1,24 +1,50 @@
-buildscript {
-    repositories {
-        mavenCentral()
-        maven { url = 'https://maven.minecraftforge.net/' }
-        maven { url = 'https://oss.sonatype.org/content/repositories/snapshots/' }
-        jcenter()
-    }
-    dependencies {
-        classpath('com.anatawa12.forge:ForgeGradle:1.2-1.1.+') { changing = true }
-    }
-}
-apply plugin: 'forge'
+name: Compilar mod
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-version = '0.1'
-group = 'mahoraga'
-archivesBaseName = 'mahoraga-1.7.10'
+      - name: Ver archivos y crear build.gradle
+        run: |
+          find . -type f -not -path './.git/*' | sort
+          cat > build.gradle <<'EOF'
+          buildscript {
+              repositories {
+                  mavenCentral()
+                  maven { url = 'https://maven.minecraftforge.net/' }
+                  maven { url = 'https://oss.sonatype.org/content/repositories/snapshots/' }
+                  jcenter()
+              }
+              dependencies {
+                  classpath('com.anatawa12.forge:ForgeGradle:1.2-1.1.+') { changing = true }
+              }
+          }
+          apply plugin: 'forge'
+          version = '0.1'
+          group = 'mahoraga'
+          archivesBaseName = 'mahoraga-1.7.10'
+          sourceCompatibility = targetCompatibility = '1.8'
+          compileJava.options.encoding = 'UTF-8'
+          minecraft {
+              version = '1.7.10-10.13.4.1614-1.7.10'
+              runDir = 'run'
+          }
+          EOF
+          test -f src/main/java/mahoraga/MahoragaMod.java || { echo "FALTA la carpeta src en la raiz"; exit 1; }
 
-sourceCompatibility = targetCompatibility = '1.8'
-compileJava.options.encoding = 'UTF-8'
-
-minecraft {
-    version = '1.7.10-10.13.4.1614-1.7.10'
-    runDir = 'run'
-}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '4.4.1'
+      - run: gradle setupCIWorkspace build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mahoraga-mod
+          path: build/libs/*.jar

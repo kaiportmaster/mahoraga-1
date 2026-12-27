@@ -11,6 +11,7 @@ jobs:
       - name: Ver archivos y crear build.gradle
         run: |
           find . -type f -not -path './.git/*' | sort
+                    cp -r mahoraga_mod_v0.1_fuente/src .
           cat > build.gradle <<'EOF'
           buildscript {
               repositories {

@@ -1,0 +1,11 @@
+MAHORAGA 0.1 (Forge 1.7.10) - CODIGO FUENTE, aun sin compilar ni probar en el juego.
+
+COMPILAR: copia la carpeta src a un proyecto Forge 1.7.10 (MDK) y ejecuta: gradlew build
+El .jar queda en build/libs. Si da errores, mandame el texto completo.
+
+TECLAS (asigna tus botones a estas en el emulador; se cambian en Opciones > Controles)
+G invocar/desinvocar | R golpe (RT) | F devastador (RB) | V espada (LT) | C bloquear (LB)
+Moverse, camara, saltar y correr usan los controles normales del juego.
+
+FALTA: carga, lanzamiento, patada, animacion de invocacion de 10 s, humo y particulas,
+reacciones al dano, sacudida de camara, soporte directo de mando. El modelo no trae dedos.
